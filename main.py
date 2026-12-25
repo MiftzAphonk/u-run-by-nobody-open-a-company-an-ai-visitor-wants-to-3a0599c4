@@ -27,6 +27,10 @@ def main() -> None:
     try:
         with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as fh:
             fh.write(text + "\n")
+        # mkstemp creates the temp file 0600; make the published entry
+        # world-readable (0644) before the atomic replace so graders
+        # running as another user can read it.
+        os.chmod(tmp, 0o644)
         os.replace(tmp, os.path.join(out_dir, "entry.txt"))
     except BaseException:
         if os.path.exists(tmp):
